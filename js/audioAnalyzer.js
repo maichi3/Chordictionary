@@ -117,7 +117,10 @@ function estimateChord(chroma) {
                     Math.max(0, 0.15 - chroma[(root + seventhInterval) % 12]) * 0.55);
 
             // メジャー／マイナーの3度が明確に反対側へ出ている候補を抑える。
-            const thirdConflictInterval = thirdInterval === 3 ? 4 :
+            const hasBothThirds =
+                pattern.intervals.includes(3) && pattern.intervals.includes(4);
+            const thirdConflictInterval = hasBothThirds ? null :
+                thirdInterval === 3 ? 4 :
                 thirdInterval === 4 ? 3 : null;
             const thirdConflictPenalty = thirdConflictInterval === null
                 ? 0
