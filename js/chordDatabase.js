@@ -607,3 +607,256 @@ const keyNextChords = {
         "Bb": "Cm / Eb / Fm"
     }
 };
+
+// ============================================================
+// 判定対象コードの情報を網羅する拡張データベース
+// chordDetector.js の chordPatterns にある全suffixを対象にする。
+// ============================================================
+
+const expandedChordProfiles = {
+    "5": {
+        function: "パワーコード（ルート＋5度）",
+        mood: "力強い・シンプル・中性的",
+        family: "power"
+    },
+    "": {
+        function: "メジャー（三和音）",
+        mood: "明るい・安定・自然",
+        family: "major"
+    },
+    "m": {
+        function: "マイナー（三和音）",
+        mood: "切ない・落ち着き・哀愁",
+        family: "minor"
+    },
+    "dim": {
+        function: "ディミニッシュ（減三和音）",
+        mood: "不安定・緊張感・暗さ",
+        family: "diminished"
+    },
+    "aug": {
+        function: "オーギュメント（増三和音）",
+        mood: "浮遊感・不安定・神秘的",
+        family: "altered"
+    },
+    "sus2": {
+        function: "サスペンデッド（2度）",
+        mood: "開放的・透明感・浮遊感",
+        family: "suspended"
+    },
+    "sus4": {
+        function: "サスペンデッド（4度）",
+        mood: "開放感・緊張感・解決感",
+        family: "suspended"
+    },
+    "6": {
+        function: "シックス（トニック系）",
+        mood: "明るい・柔らかい・親しみやすい",
+        family: "major"
+    },
+    "m6": {
+        function: "マイナーシックス（トニック系）",
+        mood: "切ない・ jazzy・柔らかい",
+        family: "minor"
+    },
+    "7": {
+        function: "ドミナントセブンス",
+        mood: "緊張感・ブルージー・解決を促す",
+        family: "dominant"
+    },
+    "maj7": {
+        function: "メジャーセブンス（トニック系）",
+        mood: "穏やか・洗練・透明感",
+        family: "major"
+    },
+    "m7": {
+        function: "マイナーセブンス（トニック／サブドミナント系）",
+        mood: "柔らかい・切ない・落ち着き",
+        family: "minor"
+    },
+    "m7♭5": {
+        function: "ハーフディミニッシュ（導音を含むドミナント系）",
+        mood: "不安・緊張感・ jazzy",
+        family: "diminished"
+    },
+    "dim7": {
+        function: "ディミニッシュセブンス（ドミナント系）",
+        mood: "強い緊張感・不安定・劇的",
+        family: "diminished"
+    },
+    "aug7": {
+        function: "オーギュメントセブンス（ドミナント系）",
+        mood: "不安定・刺激的・ブルージー",
+        family: "dominant"
+    },
+    "7sus4": {
+        function: "サスペンデッドドミナント",
+        mood: "開放感・緊張感・ブルージー",
+        family: "dominant"
+    },
+    "7♭5": {
+        function: "変化ドミナント（フラットファイブ）",
+        mood: "鋭い・不安定・緊張感",
+        family: "dominant"
+    },
+    "7♯5": {
+        function: "変化ドミナント（シャープファイブ）",
+        mood: "刺激的・不安定・ブルージー",
+        family: "dominant"
+    },
+    "mMaj7": {
+        function: "マイナーメジャーセブンス",
+        mood: " melancholic・緊張感・ミステリアス",
+        family: "minor"
+    },
+    "add9": {
+        function: "アドナインス（トニック系）",
+        mood: "明るい・透明感・広がり",
+        family: "major"
+    },
+    "madd9": {
+        function: "マイナーアドナインス（トニック系）",
+        mood: "切ない・透明感・繊細",
+        family: "minor"
+    },
+    "add11": {
+        function: "アドイレブンス（トニック系）",
+        mood: "広がり・透明感・開放感",
+        family: "major"
+    },
+    "madd11": {
+        function: "マイナーアドイレブンス（トニック系）",
+        mood: "柔らかい・浮遊感・落ち着き",
+        family: "minor"
+    },
+    "add13": {
+        function: "アドサーティーンス（トニック系）",
+        mood: "明るい・豊か・洗練",
+        family: "major"
+    },
+    "6/9": {
+        function: "シックスナインス（トニック系）",
+        mood: "明るい・柔らかい・洗練",
+        family: "major"
+    },
+    "9": {
+        function: "ドミナントナインス",
+        mood: "華やか・ブルージー・緊張感",
+        family: "dominant"
+    },
+    "maj9": {
+        function: "メジャーナインス（トニック系）",
+        mood: "おしゃれ・透明感・穏やか",
+        family: "major"
+    },
+    "m9": {
+        function: "マイナーナインス（トニック／サブドミナント系）",
+        mood: "切ない・柔らかい・深み",
+        family: "minor"
+    },
+    "mMaj9": {
+        function: "マイナーメジャーナインス",
+        mood: "ミステリアス・切ない・緊張感",
+        family: "minor"
+    },
+    "7♭9": {
+        function: "オルタードドミナント（フラットナインス）",
+        mood: "強い緊張感・不穏・解決感",
+        family: "dominant"
+    },
+    "7♯9": {
+        function: "オルタードドミナント（シャープナインス）",
+        mood: "ブルージー・刺激的・強い緊張感",
+        family: "dominant"
+    },
+    "11": {
+        function: "ドミナントイレブンス",
+        mood: "広がり・浮遊感・緊張感",
+        family: "dominant"
+    },
+    "m11": {
+        function: "マイナーイレブンス",
+        mood: "柔らかい・落ち着き・奥行き",
+        family: "minor"
+    },
+    "13": {
+        function: "ドミナントサーティーンス",
+        mood: "華やか・豊か・ jazzy",
+        family: "dominant"
+    },
+    "maj13": {
+        function: "メジャーサーティーンス（トニック系）",
+        mood: "明るい・洗練・豊かな響き",
+        family: "major"
+    },
+    "maj7♯11": {
+        function: "リディアン系メジャーセブンス",
+        mood: "幻想的・透明感・浮遊感",
+        family: "major"
+    },
+    "m13": {
+        function: "マイナーサーティーンス",
+        mood: "深い・柔らかい・落ち着き",
+        family: "minor"
+    }
+};
+
+// キーが未指定の場合にも使える、コードの性質別の代表的な進行候補。
+// 実際の機能はキーや曲中の前後関係によって変化する。
+const expandedNextChordRules = {
+    major:     { offsets: [5, 7, 9], qualities: ["", "", "m"] },
+    minor:     { offsets: [5, 8, 10], qualities: ["m", "", ""] },
+    dominant:  { offsets: [5, 0, 9], qualities: ["", "", "m"] },
+    diminished:{ offsets: [5, 9, 0], qualities: ["m", "", ""] },
+    suspended: { offsets: [5, 0, 7], qualities: ["", "", ""] },
+    altered:   { offsets: [5, 0, 9], qualities: ["", "", "m"] },
+    power:     { offsets: [5, 7, 0], qualities: ["5", "5", "5"] }
+};
+
+for (let rootIndex = 0; rootIndex < noteNames.length; rootIndex++) {
+    const root = noteNames[rootIndex];
+
+    for (const [suffix, profile] of Object.entries(expandedChordProfiles)) {
+        const chordName = root + suffix;
+        const rule = expandedNextChordRules[profile.family] ||
+            expandedNextChordRules.major;
+
+        const nextCandidates = rule.offsets.map((offset, index) => {
+            const nextRoot = noteNames[(rootIndex + offset) % 12];
+            return nextRoot + rule.qualities[index];
+        });
+
+        // 既存の個別解説は保持し、未登録のコードを網羅的に補完する。
+        if (!chordDatabase[chordName]) {
+            chordDatabase[chordName] = {
+                function: profile.function,
+                next: nextCandidates.join(" / "),
+                mood: profile.mood
+            };
+        }
+    }
+}
+
+// 分数コードはベース音を含む全組み合わせに対応。
+// 既存の個別登録（C/E、C/G、C/Dなど）は上書きしない。
+for (let rootIndex = 0; rootIndex < noteNames.length; rootIndex++) {
+    const root = noteNames[rootIndex];
+
+    for (const [suffix, profile] of Object.entries(expandedChordProfiles)) {
+        for (let bassIndex = 0; bassIndex < noteNames.length; bassIndex++) {
+            if (bassIndex === rootIndex) continue;
+
+            const bass = noteNames[bassIndex];
+            const slashName = root + suffix + "/" + bass;
+            const baseInfo = chordDatabase[root + suffix];
+
+            if (!chordDatabase[slashName] && baseInfo) {
+                chordDatabase[slashName] = {
+                    function: baseInfo.function + "（ベース音：" + bass + "）",
+                    next: baseInfo.next,
+                    mood: baseInfo.mood + "。ベース音による響きの変化あり"
+                };
+            }
+        }
+    }
+}
