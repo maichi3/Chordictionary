@@ -24,6 +24,10 @@ jobs:
   benchmark:
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        batch_offset: ${{ github.event_name == 'push' && fromJSON('[0, 500]') || fromJSON(format('[{0}]', github.event.inputs.batch_offset || '0')) }}
     steps:
       - name: Checkout development
         uses: actions/checkout@v4
@@ -42,14 +46,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install "datasets[audio]>=3,<5" soundfile scipy numpy
       - name: Run 500-capture benchmark
-        env:
-          BATCH_OFFSET: ${{ github.event.inputs.batch_offset || '0' }}
         run: |
-          python scripts/guitarset_benchmark.py --offset "$BATCH_OFFSET" --count 500
+          python scripts/guitarset_benchmark.py --offset "${{ matrix.batch_offset }}" --count 500
       - name: Upload benchmark report
         uses: actions/upload-artifact@v4
         with:
-          name: guitarset-batch-${{ github.event.inputs.batch_offset || '0' }}
+          name: guitarset-batch-${{ matrix.batch_offset }}
           path: benchmark-data/summary.json
           if-no-files-found: error
           retention-days: 30
