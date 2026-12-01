@@ -827,7 +827,10 @@ for (let rootIndex = 0; rootIndex < noteNames.length; rootIndex++) {
         });
 
         // 既存の個別解説は保持し、未登録のコードを網羅的に補完する。
-        if (!chordDatabase[chordName]) {
+        if (
+            !chordDatabase[chordName] ||
+            chordDatabase[chordName].next === "キーに応じた候補を確認してください"
+        ) {
             chordDatabase[chordName] = {
                 function: profile.function,
                 next: nextCandidates.join(" / "),
