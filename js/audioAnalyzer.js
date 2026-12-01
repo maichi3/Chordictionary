@@ -77,9 +77,24 @@ function estimateChord(chroma) {
                 interval => (root + interval) % 12
             );
 
-            const inChord = chordPitchClasses.reduce(
-                (sum, pitch) => sum + chroma[pitch], 0
-            ) / chordPitchClasses.length;
+            // コード構成音を均等に扱わず、判定の決め手になる音を重視する。
+            // ルート・3度・7度を強く、完全5度やテンションは少し軽く評価する。
+            const intervalWeight = interval => {
+                if (interval === 0) return 1.35;       // ルート
+                if (interval === 3 || interval === 4) return 1.55; // 短3度・長3度
+                if (interval === 10 || interval === 11) return 1.2; // 7度
+                if (interval === 7) return 0.6;        // 完全5度
+                return 0.4;                            // 9th・11th等
+            };
+
+            const weightedTotal = pattern.intervals.reduce(
+                (sum, interval) => sum + intervalWeight(interval), 0
+            );
+            const weightedChordSupport = pattern.intervals.reduce(
+                (sum, interval) =>
+                    sum + chroma[(root + interval) % 12] * intervalWeight(interval),
+                0
+            ) / Math.max(0.001, weightedTotal);
 
             const outOfChord = chroma.reduce(
                 (sum, value, pitch) =>
@@ -88,6 +103,28 @@ function estimateChord(chroma) {
             ) / Math.max(1, 12 - chordPitchClasses.length);
 
             const rootStrength = chroma[root];
+
+            // ルート・3度・7度が弱い候補は、構成音の平均だけで上位に来ないよう減点。
+            const thirdInterval = pattern.intervals.includes(3) ? 3 :
+                pattern.intervals.includes(4) ? 4 : null;
+            const seventhInterval = pattern.intervals.includes(10) ? 10 :
+                pattern.intervals.includes(11) ? 11 : null;
+            const missingCorePenalty =
+                Math.max(0, 0.16 - rootStrength) * 0.65 +
+                (thirdInterval === null ? 0 :
+                    Math.max(0, 0.18 - chroma[(root + thirdInterval) % 12]) * 0.8) +
+                (seventhInterval === null ? 0 :
+                    Math.max(0, 0.15 - chroma[(root + seventhInterval) % 12]) * 0.55);
+
+            // メジャー／マイナーの3度が明確に反対側へ出ている候補を抑える。
+            const thirdConflictInterval = thirdInterval === 3 ? 4 :
+                thirdInterval === 4 ? 3 : null;
+            const thirdConflictPenalty = thirdConflictInterval === null
+                ? 0
+                : Math.max(
+                    0,
+                    chroma[(root + thirdConflictInterval) % 12] - 0.2
+                ) * 0.18;
 
             // 4音目以降を含む候補は少しずつ減点し、
             // 音数の多い拡張コードが有利になりすぎないようにする。
@@ -122,9 +159,11 @@ function estimateChord(chroma) {
                 : 0;
 
             const score =
-                inChord -
+                weightedChordSupport -
                 outOfChord * 0.7 +
-                rootStrength * 0.12 -
+                rootStrength * 0.08 -
+                missingCorePenalty -
+                thirdConflictPenalty -
                 complexityPenalty -
                 extensionPenalty -
                 suspendedThirdPenalty -
