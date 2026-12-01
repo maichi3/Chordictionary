@@ -113,13 +113,22 @@ function estimateChord(chroma) {
                 ? Math.max(0, thirdStrength - 0.2) * 0.18
                 : 0;
 
+            // パワーコード（ルート＋5度）は、3度の音がはっきり含まれる場合、
+            // メジャー／マイナーコードを誤って「5」と判定しないよう減点する。
+            // 3度の弱い倍音やノイズだけでパワーコード判定が消えないよう、
+            // 0.18を超えた強さに応じて段階的に減点する。
+            const powerChordThirdPenalty = pattern.suffix === "5"
+                ? Math.max(0, thirdStrength - 0.18) * 0.55
+                : 0;
+
             const score =
                 inChord -
                 outOfChord * 0.7 +
                 rootStrength * 0.12 -
                 complexityPenalty -
                 extensionPenalty -
-                suspendedThirdPenalty;
+                suspendedThirdPenalty -
+                powerChordThirdPenalty;
 
             candidates.push({ root, pattern, score });
         }
