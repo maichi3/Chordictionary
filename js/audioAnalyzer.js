@@ -97,7 +97,7 @@ function estimateChord(chroma) {
             // add系・テンション系は、基本コードより明確な追加音の
             // 根拠がある場合に選ばれるよう、追加の減点を設ける。
             const extensionPenalty =
-                /add|9|11|13|♭9|♯9/.test(pattern.suffix) ? 0.035 : 0;
+                /add|9|11|13|♭9|♯9/.test(pattern.suffix) ? 0.01 : 0;
 
             // susコードには3度が含まれないため、ルートに対する
             // 長3度・短3度の音が十分に検出されている場合は、
