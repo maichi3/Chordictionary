@@ -1,0 +1,57 @@
+name: GuitarSet 500-file benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      batch_offset:
+        description: "0 = first 500, 500 = second 500"
+        required: true
+        default: "0"
+        type: choice
+        options:
+          - "0"
+          - "500"
+  push:
+    branches:
+      - development
+    paths:
+      - ".github/workflows/guitarset-benchmark.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        batch_offset: ${{ github.event_name == 'push' && fromJSON('[0, 500]') || fromJSON(format('[{0}]', github.event.inputs.batch_offset || '0')) }}
+    steps:
+      - name: Checkout development
+        uses: actions/checkout@v4
+        with:
+          ref: development
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install "datasets[audio]>=3,<5" soundfile scipy numpy
+      - name: Run 500-capture benchmark
+        run: |
+          python scripts/guitarset_benchmark.py --offset "${{ matrix.batch_offset }}" --count 500
+      - name: Upload benchmark report
+        uses: actions/upload-artifact@v4
+        with:
+          name: guitarset-batch-${{ matrix.batch_offset }}
+          path: benchmark-data/summary.json
+          if-no-files-found: error
+          retention-days: 30
